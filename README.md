@@ -126,6 +126,7 @@ The seed data (`src/main/resources/db/migration/V2__seed_demo_data.sql`) has fix
 | `class-05-start` | Adds restaurant order history (`GET /api/v1/restaurants/{id}/orders`), the `sql` profile and the lab database |
 | `class-05-end` | Order history with an index, in two queries instead of 22; riders' acceptance locks the order row |
 | `class-06-start` | Adds delivery fees by distance, discount codes, the rider load limit and `OrderPricing` |
+| `class-06-end` | Boundary tests for the pricing rules, a unit test with a stubbed maps service, and the fix for `Money.isAtLeast` |
 
 `git switch --detach class-03-start` gives you the state at the start of that class (`git switch main` takes you back). Live demos happen on throwaway `live/class-NN-*` branches; `main` only moves forward.
 

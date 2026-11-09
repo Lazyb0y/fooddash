@@ -22,6 +22,11 @@ class DiscountCodeTest {
   }
 
   @Test
+  void itemsOfExactlyTheMinimum_canUseTheCode() {
+    assertEquals(new BigDecimal("60.00"), welcome20.discountOn(new BigDecimal("300.00")));
+  }
+
+  @Test
   void smallOrder_cannotUseTheCode() {
     assertThrows(
         OrderTooSmallForCodeException.class, () -> welcome20.discountOn(new BigDecimal("250.00")));

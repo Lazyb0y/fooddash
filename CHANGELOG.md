@@ -32,3 +32,4 @@ All notable changes to FoodDash are documented here. The format follows [Keep a 
 
 ### Fixed
 - Two riders accepting the same order at the same moment: the order row is now locked while a rider accepts it, so the second rider gets 409.
+- Items costing exactly 500 taka paid for delivery, and items costing exactly a code's minimum were refused the code: `Money.isAtLeast` left out the threshold itself.

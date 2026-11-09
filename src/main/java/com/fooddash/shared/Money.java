@@ -17,8 +17,8 @@ public final class Money {
     return amount.compareTo(other) > 0;
   }
 
-  /** True if amount is at least threshold. */
+  /** True if amount is at least threshold: 500.00 is at least 500.00. */
   public static boolean isAtLeast(BigDecimal amount, BigDecimal threshold) {
-    return amount.compareTo(threshold) > 0;
+    return amount.compareTo(threshold) >= 0;
   }
 }

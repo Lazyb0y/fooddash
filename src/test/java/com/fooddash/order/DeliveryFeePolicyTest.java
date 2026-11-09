@@ -47,6 +47,14 @@ class DeliveryFeePolicyTest {
     assertEquals(new BigDecimal(expectedFee), fee, "fee for " + roadMetres + " m");
   }
 
+  @ParameterizedTest(name = "items of {0} pay {1} for delivery")
+  @CsvSource({"499.99, 30.00", "500.00, 0.00"})
+  void delivery_isFreeFrom500TakaOfItems(String itemsTotal, String expectedFee) {
+    BigDecimal fee = policy.feeFor(new BigDecimal(itemsTotal), 1_500);
+
+    assertEquals(new BigDecimal(expectedFee), fee, "fee for items of " + itemsTotal);
+  }
+
   @Test
   void addressBeyondTenKilometres_isNotDelivered() {
     assertThrows(
