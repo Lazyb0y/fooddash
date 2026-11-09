@@ -63,6 +63,16 @@ To run one test class, name it: `./mvnw test "-Dtest=DeliveryFeePolicyTest"` for
 On Linux, add `--with-deps` after `install` for the browser's system libraries. Each end-to-end test saves a trace in `target/playwright-traces/`: open it at <https://trace.playwright.dev> to step through what the browser saw.
 
 
+## API tests in Postman
+
+`postman/` holds a Postman collection of the API's main paths (restaurants, menus, placing, retrying, reading and cancelling an order, and the errors), each request with test scripts, and an environment with the base URL. In Postman: **Import** both files, choose the **FoodDash local** environment, start FoodDash, then **Run collection**. From the command line, with Node.js installed and FoodDash running:
+
+```bash
+npx newman@6.2.3 run postman/FoodDash.postman_collection.json -e postman/local.postman_environment.json
+```
+
+The requests depend on each other (the order placed first is read and cancelled later): run the whole collection, in order. No secrets go in the collection or the environment files; FoodDash needs none until sign-in arrives in Class 10.
+
 ## What's inside
 
 ```text
