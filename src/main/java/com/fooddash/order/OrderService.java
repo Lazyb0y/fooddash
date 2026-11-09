@@ -11,12 +11,10 @@ import com.fooddash.restaurant.Restaurant;
 import com.fooddash.restaurant.RestaurantClosedException;
 import com.fooddash.restaurant.RestaurantService;
 import com.fooddash.rider.Rider;
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -39,9 +37,7 @@ public class OrderService {
   private final IdempotencyRecordRepository idempotencyKeys;
   private final RestaurantService restaurantService;
   private final MenuService menuService;
-  private final DistanceService distances;
-  private final DeliveryFeePolicy deliveryFeePolicy;
-  private final DiscountCodeRepository discountCodes;
+  private final OrderPricing pricing;
   private final PaymentGateway paymentGateway;
   private final CurrentCustomer currentCustomer;
   private final Clock clock;
@@ -51,9 +47,7 @@ public class OrderService {
       IdempotencyRecordRepository idempotencyKeys,
       RestaurantService restaurantService,
       MenuService menuService,
-      DistanceService distances,
-      DeliveryFeePolicy deliveryFeePolicy,
-      DiscountCodeRepository discountCodes,
+      OrderPricing pricing,
       PaymentGateway paymentGateway,
       CurrentCustomer currentCustomer,
       Clock clock) {
@@ -61,9 +55,7 @@ public class OrderService {
     this.idempotencyKeys = idempotencyKeys;
     this.restaurantService = restaurantService;
     this.menuService = menuService;
-    this.distances = distances;
-    this.deliveryFeePolicy = deliveryFeePolicy;
-    this.discountCodes = discountCodes;
+    this.pricing = pricing;
     this.paymentGateway = paymentGateway;
     this.currentCustomer = currentCustomer;
     this.clock = clock;
@@ -98,7 +90,6 @@ public class OrderService {
             request.items().stream().map(PlaceOrderRequest.OrderLine::menuItemId).toList());
 
     PlaceOrderRequest.Address address = request.deliveryAddress();
-    int roadMetres = distances.roadMetres(restaurant.getArea(), address.area());
     Order order =
         Order.place(
             currentCustomer.get(),
@@ -108,10 +99,10 @@ public class OrderService {
     request
         .items()
         .forEach(line -> order.addItem(menuItems.get(line.menuItemId()), line.quantity()));
-    BigDecimal itemsTotal = order.itemsTotal();
-    order.price(
-        deliveryFeePolicy.feeFor(itemsTotal, roadMetres),
-        discountFor(request.discountCode(), itemsTotal));
+    PriceQuote price =
+        pricing.quote(
+            restaurant.getArea(), address.area(), order.itemsTotal(), request.discountCode());
+    order.price(price.deliveryFee(), price.discount());
     orders.save(order);
 
     PaymentResult payment =
@@ -182,17 +173,6 @@ public class OrderService {
     return orders.findLatestWithCustomer(restaurant, Limit.of(limit)).stream()
         .map(RestaurantOrderResponse::from)
         .toList();
-  }
-
-  /** The discount a code gives on items costing itemsTotal; none without a code. */
-  private BigDecimal discountFor(String code, BigDecimal itemsTotal) {
-    if (code == null || code.isBlank()) {
-      return new BigDecimal("0.00");
-    }
-    return discountCodes
-        .findByCodeAndActiveTrue(code.strip().toUpperCase(Locale.ROOT))
-        .orElseThrow(() -> new UnknownDiscountCodeException(code))
-        .discountOn(itemsTotal);
   }
 
   private Order ownOrder(UUID id) {
