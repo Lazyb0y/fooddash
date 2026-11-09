@@ -36,7 +36,7 @@ The commands below use `./mvnw`; on Windows outside Git Bash, use the wrapper fr
    ./mvnw spring-boot:run
    ```
 
-4. Open <http://localhost:8080> for the pages and <http://localhost:8080/swagger-ui.html> for the API.
+4. Open <http://localhost:8080> for the pages (choose a restaurant, then order from its menu) and <http://localhost:8080/swagger-ui.html> for the API.
 
 To see every SQL statement the app sends, start it with the `sql` profile: `./mvnw spring-boot:run "-Dspring-boot.run.profiles=sql"`.
 

@@ -39,3 +39,56 @@ td {
   padding: 0.5rem;
   border-bottom: 1px solid #e7e5e4;
 }
+
+label {
+  font-weight: 600;
+}
+
+form p label {
+  display: block;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+}
+
+input.quantity {
+  width: 4rem;
+}
+
+.hint {
+  display: block;
+  color: #57534e;
+  font-size: 0.9rem;
+}
+
+.error {
+  border-left: 4px solid #b42318;
+  padding: 0.5rem 0.75rem;
+  color: #b42318;
+  background: #fef3f2;
+}
+
+button {
+  background: #b4410c;
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0.25rem 2rem;
+}
+
+.totals dd {
+  margin: 0;
+  text-align: right;
+}
+
+.totals .total {
+  font-weight: 700;
+}

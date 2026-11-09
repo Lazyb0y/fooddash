@@ -22,6 +22,7 @@ All notable changes to FoodDash are documented here. The format follows [Keep a 
 - Delivery fees by road distance: 30 taka up to 3 km, 45 up to 6 km, 60 up to 10 km, free when the items cost 500 taka or more; no delivery beyond 10 km or outside the areas served (422).
 - Discount codes (`discountCode` when placing an order): a percentage off the items total, rounded down to whole taka and capped, from a minimum order; the order keeps its discount (migration V4).
 - A rider carries at most three active orders; accepting a fourth gets 409.
+- A checkout page: order from a restaurant's menu page; the confirmation page (`/orders/{id}`) shows the items, discount, delivery fee and total.
 
 ### Changed
 - Restaurant order history uses an index on restaurant and time (migration V3): 20 index rows read instead of 60,002 orders sorted.

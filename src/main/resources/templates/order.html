@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order placed · FoodDash</title>
+  <link rel="stylesheet" th:href="@{/css/fooddash.css}">
+</head>
+<body>
+<header>
+  <p><a th:href="@{/}">FoodDash</a></p>
+  <h1>Order placed</h1>
+  <p class="status">
+    <span th:text="${restaurantName}">Restaurant</span> ·
+    <span th:text="${order.status()}">PAID</span>
+  </p>
+</header>
+<main>
+  <table>
+    <thead>
+    <tr><th scope="col">Item</th><th scope="col">Quantity</th><th scope="col">Price (৳)</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="line : ${order.items()}">
+      <td th:text="${line.name()}">Item</td>
+      <td th:text="${line.quantity()}">1</td>
+      <td th:text="${line.unitPrice()}">0.00</td>
+    </tr>
+    </tbody>
+  </table>
+  <dl class="totals">
+    <dt>Items</dt><dd th:text="'৳' + ${order.subtotal()}">৳0.00</dd>
+    <th:block th:if="${order.discount() != '0.00'}">
+      <dt>Discount</dt><dd th:text="'−৳' + ${order.discount()}">−৳0.00</dd>
+    </th:block>
+    <dt>Delivery</dt><dd th:text="${order.deliveryFee() == '0.00'} ? 'Free' : '৳' + ${order.deliveryFee()}">৳0.00</dd>
+    <dt>Total</dt><dd class="total" th:text="'৳' + ${order.total()}">৳0.00</dd>
+  </dl>
+  <p><a th:href="@{/}">Back to the restaurants</a></p>
+</main>
+</body>
+</html>

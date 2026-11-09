@@ -13,19 +13,55 @@
   <p class="status" th:text="${menu.open()} ? 'Open now' : 'Closed now'">Open now</p>
 </header>
 <main>
-  <h2>Menu</h2>
-  <table>
-    <thead>
-    <tr><th scope="col">Item</th><th scope="col">Price (৳)</th><th scope="col">Available</th></tr>
-    </thead>
-    <tbody>
-    <tr th:each="item : ${menu.items()}">
-      <td th:text="${item.name()}">Item</td>
-      <td th:text="${item.price()}">0.00</td>
-      <td th:text="${item.available()} ? 'Yes' : 'No'">Yes</td>
-    </tr>
-    </tbody>
-  </table>
+  <form method="post" th:action="@{/restaurants/{id}/checkout(id=${menu.restaurantId()})}">
+    <p class="error" role="alert" th:if="${error}" th:text="${error}">Problem</p>
+    <h2>Menu</h2>
+    <table>
+      <thead>
+      <tr><th scope="col">Item</th><th scope="col">Price (৳)</th><th scope="col">Quantity</th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="item : ${menu.items()}">
+        <td><label th:for="'qty-' + ${item.id()}" th:text="${item.name()}">Item</label></td>
+        <td th:text="${item.price()}">0.00</td>
+        <td th:if="${item.available() and menu.open()}">
+          <input type="number" min="0" max="20" class="quantity"
+                 th:id="'qty-' + ${item.id()}" th:name="'qty-' + ${item.id()}"
+                 th:value="${form != null and form['qty-' + item.id()] != null} ? ${form['qty-' + item.id()]} : 0">
+        </td>
+        <td th:unless="${item.available() and menu.open()}" class="status">Not available</td>
+      </tr>
+      </tbody>
+    </table>
+
+    <th:block th:if="${menu.open()}">
+      <h2>Deliver to</h2>
+      <p>
+        <label for="line1">Address</label>
+        <input id="line1" name="line1" required maxlength="200" autocomplete="street-address"
+               th:value="${form != null} ? ${form['line1']} : ''">
+      </p>
+      <p>
+        <label for="area">Area</label>
+        <input id="area" name="area" required maxlength="50" aria-describedby="area-hint"
+               th:value="${form != null} ? ${form['area']} : ''">
+        <span id="area-hint" class="hint">For example Dhanmondi, Gulshan or Mirpur</span>
+      </p>
+      <p>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" required autocomplete="tel" aria-describedby="phone-hint"
+               th:value="${form != null} ? ${form['phone']} : ''">
+        <span id="phone-hint" class="hint">With the country code: +8801712345678</span>
+      </p>
+      <p>
+        <label for="discountCode">Discount code (optional)</label>
+        <input id="discountCode" name="discountCode" maxlength="20"
+               th:value="${form != null} ? ${form['discountCode']} : ''">
+      </p>
+      <input type="hidden" name="idempotencyKey" th:value="${checkoutKey}">
+      <p><button type="submit">Place order</button></p>
+    </th:block>
+  </form>
 </main>
 </body>
 </html>
