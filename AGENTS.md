@@ -22,7 +22,7 @@ FoodDash is a food-delivery app "like foodpanda", with invented internals: the r
 
 Because students learn from it:
 - Code, commit messages, pull requests and docs are examples of good practice. Keep them plain and easy to follow.
-- **Some problems are deliberate.** `drills/` and the branch `specimen/review-01` contain planted mistakes for the drills; rider assignment isn't safe under concurrent requests (a later class's lost-update case); the API tests use H2 until a later class moves them to Testcontainers. Never fix these, or anything a future class is meant to fix, unless the maintainer asks.
+- **Some problems are deliberate.** `drills/` and the branch `specimen/review-01` contain planted mistakes for the drills; `class-06-start` has a pricing regression for Class 6's debugging challenge (fixed at `class-06-end`); the API tests use H2 until a later class moves them to Testcontainers. Never fix these, or anything a future class is meant to fix, unless the maintainer asks.
 - The tags `class-NN-start` and `class-NN-end` are fixed snapshots used in class. Never move or delete them, and never rewrite the history of `main`.
 
 ## Build and run

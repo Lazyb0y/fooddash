@@ -6,7 +6,7 @@ A food-delivery app "like foodpanda", with **invented internals**: the reference
 
 | | |
 |---|---|
-| **Stack** | Java 21, Spring Boot 4, MySQL 8.4, Flyway, Thymeleaf, springdoc-openapi, JUnit 5 |
+| **Stack** | Java 21, Spring Boot 4, MySQL 8.4, Flyway, Thymeleaf, springdoc-openapi, JUnit 6, Mockito |
 | **Maintainer** | Md. Foysal Ahamed (@Lazyb0y) |
 | **Students** | Read and fork it; your own project lives in your team repository |
 
@@ -50,6 +50,8 @@ To see every SQL statement the app sends, start it with the `sql` profile: `./mv
 
 This compiles the code, checks the formatting (Google Java Style, via Spotless; fix it with `./mvnw spotless:apply`) and runs the tests. The API tests use an in-memory database; Class 7 moves them to a real MySQL in Testcontainers.
 
+To run one test class, name it: `./mvnw test "-Dtest=DeliveryFeePolicyTest"` (keep the quotes: PowerShell needs them).
+
 ## What's inside
 
 ```text
@@ -57,7 +59,8 @@ com.fooddash
 ├── customer/     Customer, CurrentCustomer (a demo stub until sign-in arrives in Class 10)
 ├── restaurant/   RestaurantController, RestaurantService, RestaurantRepository, Restaurant
 ├── menu/         MenuController, MenuService, MenuItem
-├── order/        OrderController, RestaurantOrderController, OrderService, OrderRepository, Order
+├── order/        OrderController, RestaurantOrderController, OrderService, OrderRepository, Order,
+│                 OrderPricing, DeliveryFeePolicy, DistanceService (AreaDistanceTable), DiscountCode
 ├── rider/        RiderController, AssignmentService, Rider
 ├── payment/      PaymentGateway (interface), MobileWalletGateway, FakePaymentGateway
 └── shared/       Problem Details error handling, configuration
@@ -69,6 +72,20 @@ com.fooddash
 - **Time** is stored in UTC.
 - **URLs** use random public IDs (UUIDs); placing an order needs an `Idempotency-Key` header.
 - **Payments** go through `PaymentGateway`; local runs and tests use `FakePaymentGateway`, so no key is needed.
+
+## Pricing
+
+| Road distance from the restaurant | Delivery fee |
+|---|---|
+| Up to 3 km | 30 taka |
+| Over 3 km, up to 6 km | 45 taka |
+| Over 6 km, up to 10 km | 60 taka |
+| Over 10 km | Not delivered (422) |
+
+- Delivery is **free** when the items cost 500 taka or more, before any discount.
+- Distances come from `DistanceService`. Until FoodDash has a maps API, `AreaDistanceTable` gives road distances between the centres of the areas served: Dhanmondi, Mohammadpur, Old Dhaka, Gulshan, Banani, Mirpur and Uttara. An address anywhere else gets 422.
+- A **discount code** (`discountCode` when placing an order) takes a percentage off the items total, rounded down to whole taka and capped, once the items cost at least the code's minimum. The delivery fee is never discounted. Demo codes: `WELCOME20` (20%, at most 100 taka, from 300 taka of items) and `FUCHKA15` (15%, at most 60 taka, from 200 taka); `MONSOON25` has ended.
+- A rider carries at most **three** active orders; accepting a fourth gets 409.
 
 ## Demo data
 
@@ -108,6 +125,7 @@ The seed data (`src/main/resources/db/migration/V2__seed_demo_data.sql`) has fix
 | `class-03-end` | Adds cancelling an order (`POST /api/v1/orders/{id}/cancel`) |
 | `class-05-start` | Adds restaurant order history (`GET /api/v1/restaurants/{id}/orders`), the `sql` profile and the lab database |
 | `class-05-end` | Order history with an index, in two queries instead of 22; riders' acceptance locks the order row |
+| `class-06-start` | Adds delivery fees by distance, discount codes, the rider load limit and `OrderPricing` |
 
 `git switch --detach class-03-start` gives you the state at the start of that class (`git switch main` takes you back). Live demos happen on throwaway `live/class-NN-*` branches; `main` only moves forward.
 
