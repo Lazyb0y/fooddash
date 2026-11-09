@@ -6,7 +6,7 @@ A food-delivery app "like foodpanda", with **invented internals**: the reference
 
 | | |
 |---|---|
-| **Stack** | Java 21, Spring Boot 4, MySQL 8.4, Flyway, Thymeleaf, springdoc-openapi, JUnit 6, Mockito |
+| **Stack** | Java 21, Spring Boot 4, MySQL 8.4, Flyway, Thymeleaf, springdoc-openapi; tests: JUnit 6, Mockito, Testcontainers, Playwright for Java, Postman (Newman) |
 | **Maintainer** | Md. Foysal Ahamed (@Lazyb0y) |
 | **Students** | Read and fork it; your own project lives in your team repository |
 
@@ -81,7 +81,8 @@ com.fooddash
 ├── restaurant/   RestaurantController, RestaurantService, RestaurantRepository, Restaurant
 ├── menu/         MenuController, MenuService, MenuItem
 ├── order/        OrderController, RestaurantOrderController, OrderService, OrderRepository, Order,
-│                 OrderPricing, DeliveryFeePolicy, DistanceService (AreaDistanceTable), DiscountCode
+│                 OrderPricing, DeliveryFeePolicy, DistanceService (AreaDistanceTable), DiscountCode,
+│                 CheckoutPageController (the order form and confirmation pages)
 ├── rider/        RiderController, AssignmentService, Rider
 ├── payment/      PaymentGateway (interface), MobileWalletGateway, FakePaymentGateway
 └── shared/       Problem Details error handling, configuration
@@ -148,6 +149,7 @@ The seed data (`src/main/resources/db/migration/V2__seed_demo_data.sql`) has fix
 | `class-05-end` | Order history with an index, in two queries instead of 22; riders' acceptance locks the order row |
 | `class-06-start` | Adds delivery fees by distance, discount codes, the rider load limit and `OrderPricing` |
 | `class-06-end` | Boundary tests for the pricing rules, a unit test with a stubbed maps service, and the fix for `Money.isAtLeast` |
+| `class-07-start` | Tests on a real MySQL (Testcontainers), a checkout page with end-to-end tests (Playwright), a Postman collection, and CI running them all |
 
 `git switch --detach class-03-start` gives you the state at the start of that class (`git switch main` takes you back). Live demos happen on throwaway `live/class-NN-*` branches; `main` only moves forward.
 

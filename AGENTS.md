@@ -51,6 +51,7 @@ Because students learn from it:
 ## Testing
 
 - Add or update tests with every change: unit tests (`*Test`) for rules, integration tests (`*IT`) for anything that needs the database or the HTTP layer. Test names say the behaviour (`deliveryFee_isCapped_whenOrderExceedsThreshold`), and tests follow Given / When / Then.
+- A change to the API updates the Postman collection in `postman/` too; a change to the pages keeps the end-to-end tests (`./mvnw verify -Pe2e`) passing.
 - Report what was and wasn't tested. Never claim that a test passed if you didn't run it.
 
 ## Git and GitHub
