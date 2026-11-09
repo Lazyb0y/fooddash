@@ -58,6 +58,9 @@ public class Order {
   @Column(nullable = false, precision = 10, scale = 2)
   private BigDecimal subtotal;
 
+  @Column(nullable = false, precision = 10, scale = 2)
+  private BigDecimal discount;
+
   @Column(name = "delivery_fee", nullable = false, precision = 10, scale = 2)
   private BigDecimal deliveryFee;
 
@@ -94,10 +97,11 @@ public class Order {
     return items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
-  void price(BigDecimal fee) {
+  void price(BigDecimal fee, BigDecimal discount) {
     this.subtotal = itemsTotal();
+    this.discount = discount;
     this.deliveryFee = fee;
-    this.total = subtotal.add(fee);
+    this.total = subtotal.subtract(discount).add(fee);
   }
 
   void markPaid() {
@@ -138,6 +142,10 @@ public class Order {
 
   public BigDecimal getSubtotal() {
     return subtotal;
+  }
+
+  public BigDecimal getDiscount() {
+    return discount;
   }
 
   public BigDecimal getDeliveryFee() {

@@ -19,7 +19,9 @@ import java.util.UUID;
 public record PlaceOrderRequest(
     @Schema(example = "d0000000-0000-4000-8000-000000000001") @NotNull UUID restaurantId,
     @NotEmpty @Size(min = 1, max = 20) List<@Valid @NotNull OrderLine> items,
-    @NotNull @Valid Address deliveryAddress) {
+    @NotNull @Valid Address deliveryAddress,
+    @Schema(example = "WELCOME20", description = "Optional discount code") @Size(max = 20)
+        String discountCode) {
 
   public record OrderLine(
       @Schema(example = "e0000000-0000-4000-8000-000000000001") @NotNull UUID menuItemId,

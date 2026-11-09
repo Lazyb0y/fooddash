@@ -11,9 +11,11 @@ import com.fooddash.restaurant.Restaurant;
 import com.fooddash.restaurant.RestaurantClosedException;
 import com.fooddash.restaurant.RestaurantService;
 import com.fooddash.rider.Rider;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,6 +33,7 @@ public class OrderService {
   private final MenuService menuService;
   private final DistanceService distances;
   private final DeliveryFeePolicy deliveryFeePolicy;
+  private final DiscountCodeRepository discountCodes;
   private final PaymentGateway paymentGateway;
   private final CurrentCustomer currentCustomer;
   private final Clock clock;
@@ -42,6 +45,7 @@ public class OrderService {
       MenuService menuService,
       DistanceService distances,
       DeliveryFeePolicy deliveryFeePolicy,
+      DiscountCodeRepository discountCodes,
       PaymentGateway paymentGateway,
       CurrentCustomer currentCustomer,
       Clock clock) {
@@ -51,6 +55,7 @@ public class OrderService {
     this.menuService = menuService;
     this.distances = distances;
     this.deliveryFeePolicy = deliveryFeePolicy;
+    this.discountCodes = discountCodes;
     this.paymentGateway = paymentGateway;
     this.currentCustomer = currentCustomer;
     this.clock = clock;
@@ -95,7 +100,10 @@ public class OrderService {
     request
         .items()
         .forEach(line -> order.addItem(menuItems.get(line.menuItemId()), line.quantity()));
-    order.price(deliveryFeePolicy.feeFor(order.itemsTotal(), roadMetres));
+    BigDecimal itemsTotal = order.itemsTotal();
+    order.price(
+        deliveryFeePolicy.feeFor(itemsTotal, roadMetres),
+        discountFor(request.discountCode(), itemsTotal));
     orders.save(order);
 
     PaymentResult payment =
@@ -161,6 +169,17 @@ public class OrderService {
     return orders.findLatestWithCustomer(restaurant, Limit.of(limit)).stream()
         .map(RestaurantOrderResponse::from)
         .toList();
+  }
+
+  /** The discount a code gives on items costing itemsTotal; none without a code. */
+  private BigDecimal discountFor(String code, BigDecimal itemsTotal) {
+    if (code == null || code.isBlank()) {
+      return new BigDecimal("0.00");
+    }
+    return discountCodes
+        .findByCodeAndActiveTrue(code.strip().toUpperCase(Locale.ROOT))
+        .orElseThrow(() -> new UnknownDiscountCodeException(code))
+        .discountOn(itemsTotal);
   }
 
   private Order ownOrder(UUID id) {

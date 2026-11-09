@@ -42,12 +42,29 @@ class OrderApiTest {
 
   static String order(
       String restaurantId, String menuItemId, int quantity, String phone, String area) {
+    return order(restaurantId, menuItemId, quantity, phone, area, null);
+  }
+
+  static String order(
+      String restaurantId,
+      String menuItemId,
+      int quantity,
+      String phone,
+      String area,
+      String discountCode) {
     return """
         { "restaurantId": "%s",
           "items": [ { "menuItemId": "%s", "quantity": %d } ],
-          "deliveryAddress": { "line1": "House 12, Road 5", "area": "%s", "phone": "%s" } }
+          "deliveryAddress": { "line1": "House 12, Road 5", "area": "%s", "phone": "%s" },
+          "discountCode": %s }
         """
-        .formatted(restaurantId, menuItemId, quantity, area, phone);
+        .formatted(
+            restaurantId,
+            menuItemId,
+            quantity,
+            area,
+            phone,
+            discountCode == null ? "null" : "\"" + discountCode + "\"");
   }
 
   @Test
@@ -155,6 +172,32 @@ class OrderApiTest {
                 .content(order(KACCHI_HOUSE, KACCHI, 1, "+8801712345678", "Narayanganj")))
         .andExpect(status().isUnprocessableContent())
         .andExpect(jsonPath("$.title").value("Area not served"));
+  }
+
+  @Test
+  void discountCode_takesItsShareOffTheItems() throws Exception {
+    // WELCOME20 on 350 taka of items is 70 off; Dhanmondi to Dhanmondi costs 30.
+    mvc.perform(
+            post("/api/v1/orders")
+                .header("Idempotency-Key", "key-code")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    order(KACCHI_HOUSE, KACCHI, 1, "+8801712345678", "Dhanmondi", "WELCOME20")))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.discount").value("70.00"))
+        .andExpect(jsonPath("$.deliveryFee").value("30.00"))
+        .andExpect(jsonPath("$.total").value("310.00"));
+  }
+
+  @Test
+  void unknownDiscountCode_returns422() throws Exception {
+    mvc.perform(
+            post("/api/v1/orders")
+                .header("Idempotency-Key", "key-no-code")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(order(KACCHI_HOUSE, KACCHI, 1, "+8801712345678", "Dhanmondi", "FREEFOOD")))
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(jsonPath("$.title").value("Unknown discount code"));
   }
 
   @Test

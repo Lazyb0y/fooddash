@@ -12,6 +12,7 @@ public record OrderResponse(
     UUID riderId,
     List<Line> items,
     String subtotal,
+    String discount,
     String deliveryFee,
     String total,
     Instant createdAt) {
@@ -36,6 +37,7 @@ public record OrderResponse(
         order.getRider() == null ? null : order.getRider().getPublicId(),
         lines,
         Money.format(order.getSubtotal()),
+        Money.format(order.getDiscount()),
         Money.format(order.getDeliveryFee()),
         Money.format(order.getTotal()),
         order.getCreatedAt());

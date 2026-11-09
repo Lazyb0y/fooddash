@@ -20,6 +20,7 @@ All notable changes to FoodDash are documented here. The format follows [Keep a 
 - A `sql` profile that logs every SQL statement the app sends.
 - A lab database for SQL practice (`db/lab/`): 300,004 orders from January to October.
 - Delivery fees by road distance: 30 taka up to 3 km, 45 up to 6 km, 60 up to 10 km, free when the items cost 500 taka or more; no delivery beyond 10 km or outside the areas served (422).
+- Discount codes (`discountCode` when placing an order): a percentage off the items total, rounded down to whole taka and capped, from a minimum order; the order keeps its discount (migration V4).
 
 ### Changed
 - Restaurant order history uses an index on restaurant and time (migration V3): 20 index rows read instead of 60,002 orders sorted.
