@@ -1,9 +1,12 @@
 package com.fooddash.order;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class DeliveryFeePolicyTest {
 
@@ -22,5 +25,31 @@ class DeliveryFeePolicyTest {
   @Test
   void largeOrder_getsFreeDelivery() {
     assertEquals(new BigDecimal("0.00"), policy.feeFor(new BigDecimal("800.00"), 5_000));
+  }
+
+  @ParameterizedTest(name = "{0} m costs {1}")
+  @CsvSource({
+    "0, 30.00",
+    "3000, 30.00",
+    "3001, 45.00",
+    "6000, 45.00",
+    "6001, 60.00",
+    "10000, 60.00"
+  })
+  void fee_followsTheDistanceTiers(int roadMetres, String expectedFee) {
+    // Arrange: items under the free-delivery threshold
+    BigDecimal itemsTotal = new BigDecimal("300.00");
+
+    // Act
+    BigDecimal fee = policy.feeFor(itemsTotal, roadMetres);
+
+    // Assert
+    assertEquals(new BigDecimal(expectedFee), fee, "fee for " + roadMetres + " m");
+  }
+
+  @Test
+  void addressBeyondTenKilometres_isNotDelivered() {
+    assertThrows(
+        TooFarToDeliverException.class, () -> policy.feeFor(new BigDecimal("300.00"), 10_001));
   }
 }
