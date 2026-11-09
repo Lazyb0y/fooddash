@@ -1,7 +1,9 @@
 package com.fooddash.order;
 
 import com.fooddash.restaurant.Restaurant;
+import com.fooddash.rider.Rider;
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +24,9 @@ interface OrderRepository extends JpaRepository<Order, Long> {
       "select o from Order o join fetch o.customer where o.restaurant = :restaurant"
           + " order by o.createdAt desc")
   List<Order> findLatestWithCustomer(Restaurant restaurant, Limit limit);
+
+  /** How many of this rider's orders are in one of these states. */
+  long countByRiderAndStatusIn(Rider rider, Collection<OrderStatus> statuses);
 
   /** The order, locked until the transaction ends (SELECT ... FOR UPDATE). */
   @Lock(LockModeType.PESSIMISTIC_WRITE)

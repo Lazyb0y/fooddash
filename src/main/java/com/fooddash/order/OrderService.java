@@ -14,10 +14,12 @@ import com.fooddash.rider.Rider;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,12 @@ import org.springframework.transaction.annotation.Transactional;
 /** The order rules: placing, reading, cancelling and assigning orders. */
 @Service
 public class OrderService {
+
+  /** A rider carries at most this many orders at a time. */
+  static final int MAX_ACTIVE_ORDERS_PER_RIDER = 3;
+
+  private static final Set<OrderStatus> ACTIVE =
+      EnumSet.of(OrderStatus.PLACED, OrderStatus.PAID, OrderStatus.PICKED_UP);
 
   private final OrderRepository orders;
   private final IdempotencyRecordRepository idempotencyKeys;
@@ -154,6 +162,11 @@ public class OrderService {
         return order;
       }
       throw OrderNotAssignableException.alreadyTaken(orderId);
+    }
+    // The count isn't locked: one rider accepting two orders in the same instant could reach four.
+    if (orders.countByRiderAndStatusIn(rider, ACTIVE) >= MAX_ACTIVE_ORDERS_PER_RIDER) {
+      throw OrderNotAssignableException.riderAtFullLoad(
+          rider.getPublicId(), MAX_ACTIVE_ORDERS_PER_RIDER);
     }
     order.assignRider(rider);
     return order;

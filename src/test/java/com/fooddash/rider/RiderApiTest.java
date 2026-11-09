@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,36 @@ class RiderApiTest {
 
   static String rider(String riderId) {
     return "{ \"riderId\": \"" + riderId + "\" }";
+  }
+
+  /** Places a new paid order from Dhanmondi Kacchi House and returns its ID. */
+  String placeOrder(String idempotencyKey) throws Exception {
+    String body =
+        """
+        { "restaurantId": "d0000000-0000-4000-8000-000000000001",
+          "items": [ { "menuItemId": "e0000000-0000-4000-8000-000000000001", "quantity": 1 } ],
+          "deliveryAddress": { "line1": "House 12, Road 5", "area": "Dhanmondi",
+                               "phone": "+8801712345678" } }
+        """;
+    String response =
+        mvc.perform(
+                post("/api/v1/orders")
+                    .header("Idempotency-Key", idempotencyKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    return JsonPath.read(response, "$.id");
+  }
+
+  void accept(String orderId, String riderId, int expectedStatus) throws Exception {
+    mvc.perform(
+            post("/api/v1/orders/" + orderId + "/assignment")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(rider(riderId)))
+        .andExpect(status().is(expectedStatus));
   }
 
   @Test
@@ -56,6 +87,20 @@ class RiderApiTest {
                   .content(rider(RIDER_A)))
           .andExpect(status().isOk());
     }
+  }
+
+  @Test
+  void riderCarryingThreeOrders_cannotAcceptAFourth() throws Exception {
+    // Rider A already carries one picked-up order in the demo data.
+    accept(UNASSIGNED_ORDER, RIDER_A, 200);
+    accept(placeOrder("load-1"), RIDER_A, 200);
+
+    mvc.perform(
+            post("/api/v1/orders/" + placeOrder("load-2") + "/assignment")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(rider(RIDER_A)))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.title").value("Rider at full load"));
   }
 
   @Test

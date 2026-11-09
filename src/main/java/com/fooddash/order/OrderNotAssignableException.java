@@ -16,6 +16,13 @@ public class OrderNotAssignableException extends ConflictException {
         "Another rider already accepted order " + id + ".");
   }
 
+  static OrderNotAssignableException riderAtFullLoad(UUID riderId, int limit) {
+    return new OrderNotAssignableException(
+        "rider-at-full-load",
+        "Rider at full load",
+        "Rider " + riderId + " already carries " + limit + " orders; deliver one first.");
+  }
+
   static OrderNotAssignableException finished(UUID id, OrderStatus status) {
     return new OrderNotAssignableException(
         "order-not-assignable", "Order can't take a rider", "Order " + id + " is " + status + ".");
