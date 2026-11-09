@@ -37,12 +37,17 @@ class OrderApiTest {
   @Autowired MockMvc mvc;
 
   static String order(String restaurantId, String menuItemId, int quantity, String phone) {
+    return order(restaurantId, menuItemId, quantity, phone, "Dhanmondi");
+  }
+
+  static String order(
+      String restaurantId, String menuItemId, int quantity, String phone, String area) {
     return """
         { "restaurantId": "%s",
           "items": [ { "menuItemId": "%s", "quantity": %d } ],
-          "deliveryAddress": { "line1": "House 12, Road 5", "area": "Dhanmondi", "phone": "%s" } }
+          "deliveryAddress": { "line1": "House 12, Road 5", "area": "%s", "phone": "%s" } }
         """
-        .formatted(restaurantId, menuItemId, quantity, phone);
+        .formatted(restaurantId, menuItemId, quantity, area, phone);
   }
 
   @Test
@@ -59,8 +64,8 @@ class OrderApiTest {
             .andExpect(header().string("Location", startsWith("/api/v1/orders/")))
             .andExpect(jsonPath("$.status").value("PAID"))
             .andExpect(jsonPath("$.subtotal").value("700.00"))
-            .andExpect(jsonPath("$.deliveryFee").value("40.00"))
-            .andExpect(jsonPath("$.total").value("740.00"))
+            .andExpect(jsonPath("$.deliveryFee").value("0.00"))
+            .andExpect(jsonPath("$.total").value("700.00"))
             .andReturn()
             .getResponse()
             .getContentAsString();
@@ -115,6 +120,41 @@ class OrderApiTest {
                 .content(order(KACCHI_HOUSE, FIRNI_UNAVAILABLE, 1, "+8801712345678")))
         .andExpect(status().isUnprocessableContent())
         .andExpect(jsonPath("$.title").value("Menu item unavailable"));
+  }
+
+  @Test
+  void deliveryFee_dependsOnTheRoadDistance() throws Exception {
+    // Dhanmondi Kacchi House to Gulshan is 7.8 km by road: 60 taka for items under 500.
+    mvc.perform(
+            post("/api/v1/orders")
+                .header("Idempotency-Key", "key-distance")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(order(KACCHI_HOUSE, KACCHI, 1, "+8801712345678", "Gulshan")))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.deliveryFee").value("60.00"))
+        .andExpect(jsonPath("$.total").value("410.00"));
+  }
+
+  @Test
+  void addressTooFarAway_returns422() throws Exception {
+    mvc.perform(
+            post("/api/v1/orders")
+                .header("Idempotency-Key", "key-far")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(order(KACCHI_HOUSE, KACCHI, 1, "+8801712345678", "Uttara")))
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(jsonPath("$.title").value("Too far to deliver"));
+  }
+
+  @Test
+  void areaNotServed_returns422() throws Exception {
+    mvc.perform(
+            post("/api/v1/orders")
+                .header("Idempotency-Key", "key-area")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(order(KACCHI_HOUSE, KACCHI, 1, "+8801712345678", "Narayanganj")))
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(jsonPath("$.title").value("Area not served"));
   }
 
   @Test

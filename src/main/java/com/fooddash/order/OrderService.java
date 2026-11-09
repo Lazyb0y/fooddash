@@ -29,6 +29,7 @@ public class OrderService {
   private final IdempotencyRecordRepository idempotencyKeys;
   private final RestaurantService restaurantService;
   private final MenuService menuService;
+  private final DistanceService distances;
   private final DeliveryFeePolicy deliveryFeePolicy;
   private final PaymentGateway paymentGateway;
   private final CurrentCustomer currentCustomer;
@@ -39,6 +40,7 @@ public class OrderService {
       IdempotencyRecordRepository idempotencyKeys,
       RestaurantService restaurantService,
       MenuService menuService,
+      DistanceService distances,
       DeliveryFeePolicy deliveryFeePolicy,
       PaymentGateway paymentGateway,
       CurrentCustomer currentCustomer,
@@ -47,6 +49,7 @@ public class OrderService {
     this.idempotencyKeys = idempotencyKeys;
     this.restaurantService = restaurantService;
     this.menuService = menuService;
+    this.distances = distances;
     this.deliveryFeePolicy = deliveryFeePolicy;
     this.paymentGateway = paymentGateway;
     this.currentCustomer = currentCustomer;
@@ -82,6 +85,7 @@ public class OrderService {
             request.items().stream().map(PlaceOrderRequest.OrderLine::menuItemId).toList());
 
     PlaceOrderRequest.Address address = request.deliveryAddress();
+    int roadMetres = distances.roadMetres(restaurant.getArea(), address.area());
     Order order =
         Order.place(
             currentCustomer.get(),
@@ -91,7 +95,7 @@ public class OrderService {
     request
         .items()
         .forEach(line -> order.addItem(menuItems.get(line.menuItemId()), line.quantity()));
-    order.price(deliveryFeePolicy.feeFor(order.itemsTotal()));
+    order.price(deliveryFeePolicy.feeFor(order.itemsTotal(), roadMetres));
     orders.save(order);
 
     PaymentResult payment =
