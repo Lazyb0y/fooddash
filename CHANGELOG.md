@@ -29,6 +29,7 @@ All notable changes to FoodDash are documented here. The format follows [Keep a 
 - The flat 40-taka delivery fee is replaced by the distance fees.
 - Money comparisons in the pricing rules use named helpers (`Money.isAtLeast`, `Money.isMoreThan`) instead of `compareTo`.
 - Pricing (distance, delivery fee, discount) moves out of `OrderService` into `OrderPricing`.
+- The API tests run against a real MySQL 8.4 in Testcontainers instead of H2, as integration tests (`*IT`, in `verify`); `./mvnw test` runs only the unit tests. `./mvnw spring-boot:test-run` starts a throwaway MySQL too. H2 is gone.
 
 ### Fixed
 - Two riders accepting the same order at the same moment: the order row is now locked while a rider accepts it, so the second rider gets 409.

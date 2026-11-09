@@ -4,19 +4,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fooddash.TestcontainersConfiguration;
 import com.fooddash.payment.FakePaymentGateway;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
 /** The cancellation rules in OrderService, against the seed orders. */
 @SpringBootTest
-@ActiveProfiles("h2")
+@Import(TestcontainersConfiguration.class)
 @Transactional
-class OrderCancellationTest {
+class OrderCancellationIT {
 
   static final UUID PLACED_ORDER = UUID.fromString("11111111-1111-4111-8111-111111111111");
   static final UUID PICKED_UP_ORDER = UUID.fromString("22222222-2222-4222-8222-222222222222");

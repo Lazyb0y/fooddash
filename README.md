@@ -40,17 +40,19 @@ The commands below use `./mvnw`; on Windows outside Git Bash, use the wrapper fr
 
 To see every SQL statement the app sends, start it with the `sql` profile: `./mvnw spring-boot:run "-Dspring-boot.run.profiles=sql"`.
 
-**No MySQL at hand?** Run on an in-memory database instead: `./mvnw spring-boot:test-run "-Dspring-boot.run.profiles=h2"` (keep the quotes: PowerShell needs them). Data disappears when the app stops.
+**No MySQL running?** With Docker running, `./mvnw spring-boot:test-run` starts a throwaway MySQL 8.4 in a container (Testcontainers) and FoodDash on it. The data disappears when the app stops.
 
 ## Run the tests
 
 ```bash
-./mvnw verify
+./mvnw test      # the unit tests (*Test): seconds, no Docker needed
+./mvnw verify    # everything CI runs: formatting, the unit tests, then the integration tests (*IT)
 ```
 
-This compiles the code, checks the formatting (Google Java Style, via Spotless; fix it with `./mvnw spotless:apply`) and runs the tests. The API tests use an in-memory database; Class 7 moves them to a real MySQL in Testcontainers.
+`verify` also checks the formatting (Google Java Style, via Spotless; fix it with `./mvnw spotless:apply`). The integration tests run the API against a real MySQL 8.4 that Testcontainers starts in Docker, so **Docker must be running** (Docker Desktop on Windows and macOS, Docker Engine on Linux). The first run downloads the `mysql:8.4` image.
 
-To run one test class, name it: `./mvnw test "-Dtest=DeliveryFeePolicyTest"` (keep the quotes: PowerShell needs them).
+To run one test class, name it: `./mvnw test "-Dtest=DeliveryFeePolicyTest"` for a unit test, `./mvnw verify "-Dit.test=OrderApiIT"` for an integration test (keep the quotes: PowerShell needs them).
+
 
 ## What's inside
 

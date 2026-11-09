@@ -9,22 +9,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fooddash.TestcontainersConfiguration;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Placing and reading orders against the seed data. Each test is rolled back afterwards. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("h2")
+@Import(TestcontainersConfiguration.class)
 @Transactional
-class OrderApiTest {
+class OrderApiIT {
 
   static final String KACCHI_HOUSE = "d0000000-0000-4000-8000-000000000001";
   static final String OLD_TOWN_BIRYANI = "d0000000-0000-4000-8000-000000000002";

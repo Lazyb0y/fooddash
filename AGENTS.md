@@ -22,14 +22,14 @@ FoodDash is a food-delivery app "like foodpanda", with invented internals: the r
 
 Because students learn from it:
 - Code, commit messages, pull requests and docs are examples of good practice. Keep them plain and easy to follow.
-- **Some problems are deliberate.** `drills/` and the branch `specimen/review-01` contain planted mistakes for the drills; `class-06-start` has a pricing regression for Class 6's debugging challenge (fixed at `class-06-end`); the API tests use H2 until a later class moves them to Testcontainers. Never fix these, or anything a future class is meant to fix, unless the maintainer asks.
+- **Some problems are deliberate.** `drills/` and the branch `specimen/review-01` contain planted mistakes for the drills; `class-06-start` has a pricing regression for Class 6's debugging challenge (fixed at `class-06-end`). Never fix these, or anything a future class is meant to fix, unless the maintainer asks.
 - The tags `class-NN-start` and `class-NN-end` are fixed snapshots used in class. Never move or delete them, and never rewrite the history of `main`.
 
 ## Build and run
 
 - Java 21 or newer; the Maven wrapper (`./mvnw`, or `mvnw.cmd` on Windows) downloads Maven.
-- `./mvnw verify` checks the formatting (Google Java Style, via Spotless), compiles and runs the tests, as CI does; use it to validate every task. `./mvnw spotless:apply` fixes the formatting.
-- `./mvnw spring-boot:run` needs MySQL 8.4 (see the README); `./mvnw spring-boot:test-run "-Dspring-boot.run.profiles=h2"` runs on an in-memory database instead.
+- `./mvnw verify` checks the formatting (Google Java Style, via Spotless), compiles and runs the unit tests (`*Test`) and the integration tests (`*IT`, MySQL in Testcontainers: Docker must be running), as CI does; use it to validate every task. `./mvnw test` runs only the unit tests. `./mvnw spotless:apply` fixes the formatting.
+- `./mvnw spring-boot:run` needs MySQL 8.4 (see the README); `./mvnw spring-boot:test-run` starts a throwaway MySQL in Docker instead.
 - New dependencies need the maintainer's approval. Don't add a library when a few lines of our own will do.
 
 ## Architecture and code
@@ -37,7 +37,7 @@ Because students learn from it:
 - A modular monolith, packaged by feature (`restaurant`, `menu`, `order`, `rider`, `payment`, `customer`, `shared`). Other modules call a module's service, never its repository.
 - Every API error is RFC 9457 Problem Details; stack traces stay in the server log.
 - Money is `BigDecimal` in Java, `DECIMAL` in MySQL and a string such as `"250.00"` in JSON. Time is stored in UTC. URLs use random public IDs, and placing an order needs an `Idempotency-Key`.
-- Database changes only through new Flyway migrations; never edit a migration that has been applied. The SQL must run on MySQL 8.4 and on H2 in MySQL mode.
+- Database changes only through new Flyway migrations; never edit a migration that has been applied. The SQL must run on MySQL 8.4.
 - SQL only through JPA or parameterised queries; never build SQL from strings.
 - Payments go through `PaymentGateway`; local runs and tests use `FakePaymentGateway`.
 - Logging through SLF4J; no `System.out`.
@@ -50,7 +50,7 @@ Because students learn from it:
 
 ## Testing
 
-- Add or update tests with every change. Test names say the behaviour (`deliveryFee_isCapped_whenOrderExceedsThreshold`), and tests follow Given / When / Then.
+- Add or update tests with every change: unit tests (`*Test`) for rules, integration tests (`*IT`) for anything that needs the database or the HTTP layer. Test names say the behaviour (`deliveryFee_isCapped_whenOrderExceedsThreshold`), and tests follow Given / When / Then.
 - Report what was and wasn't tested. Never claim that a test passed if you didn't run it.
 
 ## Git and GitHub
