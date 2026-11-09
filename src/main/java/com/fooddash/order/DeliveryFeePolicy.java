@@ -1,5 +1,6 @@
 package com.fooddash.order;
 
+import com.fooddash.shared.Money;
 import java.math.BigDecimal;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +30,7 @@ public class DeliveryFeePolicy {
     if (roadMetres > MAX_ROAD_METRES) {
       throw new TooFarToDeliverException(roadMetres, MAX_ROAD_METRES);
     }
-    if (itemsTotal.compareTo(FREE_DELIVERY_FROM) >= 0) {
+    if (Money.isAtLeast(itemsTotal, FREE_DELIVERY_FROM)) {
       return new BigDecimal("0.00");
     }
     if (roadMetres <= 3_000) {

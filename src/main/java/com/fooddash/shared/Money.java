@@ -11,4 +11,14 @@ public final class Money {
   public static String format(BigDecimal amount) {
     return amount.setScale(2, RoundingMode.HALF_UP).toPlainString();
   }
+
+  /** True if amount is more than other. */
+  public static boolean isMoreThan(BigDecimal amount, BigDecimal other) {
+    return amount.compareTo(other) > 0;
+  }
+
+  /** True if amount is at least threshold. */
+  public static boolean isAtLeast(BigDecimal amount, BigDecimal threshold) {
+    return amount.compareTo(threshold) > 0;
+  }
 }

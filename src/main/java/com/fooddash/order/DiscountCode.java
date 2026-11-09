@@ -1,5 +1,6 @@
 package com.fooddash.order;
 
+import com.fooddash.shared.Money;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -50,7 +51,7 @@ public class DiscountCode {
 
   /** The discount on items costing itemsTotal; refused below the code's minimum order. */
   BigDecimal discountOn(BigDecimal itemsTotal) {
-    if (itemsTotal.compareTo(minimumOrder) < 0) {
+    if (!Money.isAtLeast(itemsTotal, minimumOrder)) {
       throw new OrderTooSmallForCodeException(code, minimumOrder, itemsTotal);
     }
     BigDecimal discount =
@@ -58,7 +59,7 @@ public class DiscountCode {
             .multiply(BigDecimal.valueOf(percentOff))
             .divide(ONE_HUNDRED, 0, RoundingMode.DOWN)
             .setScale(2);
-    return discount.compareTo(maxDiscount) > 0 ? maxDiscount : discount;
+    return Money.isMoreThan(discount, maxDiscount) ? maxDiscount : discount;
   }
 
   public String getCode() {
