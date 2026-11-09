@@ -23,6 +23,7 @@ All notable changes to FoodDash are documented here. The format follows [Keep a 
 - Discount codes (`discountCode` when placing an order): a percentage off the items total, rounded down to whole taka and capped, from a minimum order; the order keeps its discount (migration V4).
 - A rider carries at most three active orders; accepting a fourth gets 409.
 - A checkout page: order from a restaurant's menu page; the confirmation page (`/orders/{id}`) shows the items, discount, delivery fee and total.
+- End-to-end tests of the checkout page in a real browser (Playwright for Java, `./mvnw verify -Pe2e`), with a trace for each test.
 
 ### Changed
 - Restaurant order history uses an index on restaurant and time (migration V3): 20 index rows read instead of 60,002 orders sorted.

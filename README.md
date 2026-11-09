@@ -53,6 +53,15 @@ To see every SQL statement the app sends, start it with the `sql` profile: `./mv
 
 To run one test class, name it: `./mvnw test "-Dtest=DeliveryFeePolicyTest"` for a unit test, `./mvnw verify "-Dit.test=OrderApiIT"` for an integration test (keep the quotes: PowerShell needs them).
 
+**End-to-end tests** drive the pages in a real browser (Playwright for Java): a customer orders from a menu and sees the total. They're left out of a plain `verify`; run them with the `e2e` profile, after installing Chromium once:
+
+```bash
+./mvnw exec:java "-Dexec.mainClass=com.microsoft.playwright.CLI" "-Dexec.args=install chromium" "-Dexec.classpathScope=test"
+./mvnw verify -Pe2e
+```
+
+On Linux, add `--with-deps` after `install` for the browser's system libraries. Each end-to-end test saves a trace in `target/playwright-traces/`: open it at <https://trace.playwright.dev> to step through what the browser saw.
+
 
 ## What's inside
 
