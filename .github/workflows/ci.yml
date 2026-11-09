@@ -5,7 +5,9 @@
 #   secrets   no passwords, keys or tokens in the history of the commit being checked (gitleaks).
 #             Only that history (HEAD): the review-drill branch specimen/review-01 holds a planted,
 #             fake key that students must find, and it must not fail every other pull request.
-#   build     formatting (Spotless), compile and tests (./mvnw verify)
+#   build     formatting (Spotless), compile, the unit tests, the integration tests against MySQL in
+#             Testcontainers, the end-to-end tests in Chromium (./mvnw verify -Pe2e), then the Postman
+#             collection (Newman) against FoodDash running on the MySQL service container.
 name: CI
 
 on:
@@ -51,6 +53,23 @@ jobs:
   build:
     name: build
     runs-on: ubuntu-latest
+    # The MySQL that FoodDash runs on for the Postman tests (the Java tests start their own, in Testcontainers).
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: change-me
+          MYSQL_DATABASE: fooddash
+          MYSQL_USER: fooddash
+          MYSQL_PASSWORD: fooddash
+        ports:
+          - 3306:3306
+        # -h 127.0.0.1: ready only when MySQL listens on TCP, not while its first-start setup runs
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -ufooddash -pfooddash"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"  # only the Chromium installed below
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -58,5 +77,27 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Format check, compile and test
-        run: ./mvnw -B -ntp verify
+      - name: Install Chromium for the end-to-end tests
+        run: >-
+          ./mvnw -B -ntp exec:java -Dexec.mainClass=com.microsoft.playwright.CLI
+          "-Dexec.args=install --with-deps chromium" -Dexec.classpathScope=test
+      - name: Format check, compile, unit, integration and end-to-end tests
+        run: ./mvnw -B -ntp verify -Pe2e
+      - name: Keep the end-to-end traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: target/playwright-traces/
+          if-no-files-found: ignore
+      - name: Start FoodDash for the API tests
+        run: |
+          java -jar target/fooddash-*.jar > fooddash.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -sf http://localhost:8080/api/v1/restaurants > /dev/null && exit 0
+            sleep 2
+          done
+          cat fooddash.log
+          exit 1
+      - name: API tests (the Postman collection, run by Newman)
+        run: npx --yes newman@6.2.3 run postman/FoodDash.postman_collection.json -e postman/local.postman_environment.json
